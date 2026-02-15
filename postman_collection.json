@@ -1,0 +1,458 @@
+{
+  "info": {
+    "name": "Airport Ride Pooling API",
+    "description": "Complete API collection for the Smart Airport Ride Pooling System.\n\n## How to Use\n1. Import this file into Postman\n2. Run `npm start` in your project\n3. Run requests in order: Stats → Create Passengers → Pool → Rides\n\nThe `{{base_url}}` variable is set to `http://localhost:3000`.\nPassenger and Ride IDs are auto-captured from responses.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "passenger_id", "value": "" },
+    { "key": "passenger_id_2", "value": "" },
+    { "key": "passenger_id_3", "value": "" },
+    { "key": "ride_id", "value": "" },
+    { "key": "cab_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. System",
+      "item": [
+        {
+          "name": "Get Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/stats"
+          }
+        },
+        {
+          "name": "Get API Docs",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/docs"
+          }
+        },
+        {
+          "name": "Get Surge Info",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/pricing/surge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Passengers",
+      "item": [
+        {
+          "name": "Create Passenger 1 (SG Highway → Airport)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "    pm.collectionVariables.set('passenger_id', res.data.id);",
+                  "    console.log('Saved passenger_id:', res.data.id);",
+                  "}",
+                  "",
+                  "pm.test('Status is 201', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Passenger status is waiting', function() {",
+                  "    pm.expect(res.data.status).to.eql('waiting');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/passengers",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"phone\": \"9876543210\",\n  \"pickupLat\": 23.0300,\n  \"pickupLng\": 72.5100,\n  \"dropLat\": 23.0725,\n  \"dropLng\": 72.6267,\n  \"luggage\": 2,\n  \"maxDetourKm\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Passenger 2 (Near SG Highway → Airport)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "    pm.collectionVariables.set('passenger_id_2', res.data.id);",
+                  "}",
+                  "pm.test('Status is 201', function() { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/passengers",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya Patel\",\n  \"phone\": \"9123456789\",\n  \"pickupLat\": 23.0350,\n  \"pickupLng\": 72.5150,\n  \"dropLat\": 23.0720,\n  \"dropLng\": 72.6270,\n  \"luggage\": 1,\n  \"maxDetourKm\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Passenger 3 (Vastrapur → Airport)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "    pm.collectionVariables.set('passenger_id_3', res.data.id);",
+                  "}",
+                  "pm.test('Status is 201', function() { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/passengers",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Mehta\",\n  \"phone\": \"9988776655\",\n  \"pickupLat\": 23.0350,\n  \"pickupLng\": 72.5250,\n  \"dropLat\": 23.0730,\n  \"dropLng\": 72.6250,\n  \"luggage\": 1,\n  \"maxDetourKm\": 7\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Passenger (INVALID - Should Fail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Validation returns 400', function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Has error details', function() {",
+                  "    var res = pm.response.json();",
+                  "    pm.expect(res.error).to.eql('Validation failed');",
+                  "    pm.expect(res.details.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/passengers",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Input\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Passengers",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/passengers"
+          }
+        },
+        {
+          "name": "Get Waiting Passengers",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/passengers?status=waiting"
+          }
+        },
+        {
+          "name": "Get Passenger by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/passengers/{{passenger_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pooling",
+      "item": [
+        {
+          "name": "⚡ Run Pooling Algorithm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "",
+                  "pm.test('Pooling succeeds', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.success).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Latency under 300ms', function() {",
+                  "    pm.expect(res.latencyMs).to.be.below(300);",
+                  "});",
+                  "",
+                  "pm.test('At least 1 ride created', function() {",
+                  "    pm.expect(res.data.totalRides).to.be.above(0);",
+                  "});",
+                  "",
+                  "// Save first ride ID",
+                  "if (res.data.rides && res.data.rides.length > 0) {",
+                  "    pm.collectionVariables.set('ride_id', res.data.rides[0].rideId);",
+                  "    console.log('Saved ride_id:', res.data.rides[0].rideId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/pool"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Rides",
+      "item": [
+        {
+          "name": "Get Ride Details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/rides/{{ride_id}}"
+          }
+        },
+        {
+          "name": "Start Ride",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "pm.test('Ride is now active', function() {",
+                  "    pm.expect(res.data.status).to.eql('active');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/rides/{{ride_id}}/start"
+          }
+        },
+        {
+          "name": "Complete Ride",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "pm.test('Ride is completed', function() {",
+                  "    pm.expect(res.data.status).to.eql('completed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/rides/{{ride_id}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Cancellation",
+      "item": [
+        {
+          "name": "Create Passenger (to cancel)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "    pm.collectionVariables.set('passenger_id', res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/passengers",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cancel Test\",\n  \"phone\": \"1111111111\",\n  \"pickupLat\": 23.03,\n  \"pickupLng\": 72.51,\n  \"dropLat\": 23.07,\n  \"dropLng\": 72.63,\n  \"luggage\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Passenger",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "pm.test('Cancellation succeeds', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.success).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Reason recorded', function() {",
+                  "    pm.expect(res.data.reason).to.eql('changed_mind');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/passengers/{{passenger_id}}/cancel",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"changed_mind\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Pricing",
+      "item": [
+        {
+          "name": "Get Surge Multiplier",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/pricing/surge"
+          }
+        },
+        {
+          "name": "Estimate Price (Sedan, Solo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "pm.test('Price is positive', function() {",
+                  "    pm.expect(res.data.finalPrice).to.be.above(0);",
+                  "});",
+                  "pm.test('No pool discount for solo', function() {",
+                  "    pm.expect(res.data.poolDiscount).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/pricing/estimate",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupLat\": 23.03,\n  \"pickupLng\": 72.51,\n  \"dropLat\": 23.07,\n  \"dropLng\": 72.63,\n  \"cabType\": \"sedan\",\n  \"poolSize\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Estimate Price (SUV, Pool of 3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "pm.test('Pool discount is 35%', function() {",
+                  "    pm.expect(res.data.poolDiscount).to.eql(0.35);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/pricing/estimate",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupLat\": 23.03,\n  \"pickupLng\": 72.51,\n  \"dropLat\": 23.07,\n  \"dropLng\": 72.63,\n  \"cabType\": \"suv\",\n  \"poolSize\": 3\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Cabs",
+      "item": [
+        {
+          "name": "Get All Cabs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.length > 0) {",
+                  "    pm.collectionVariables.set('cab_id', res.data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/cabs"
+          }
+        },
+        {
+          "name": "Get Available Cabs Only",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/cabs?available=true"
+          }
+        },
+        {
+          "name": "Get Cab by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/cabs/{{cab_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}
